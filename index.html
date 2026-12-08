@@ -1,245 +1,246 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conveyance Bill Generator</title>
-    <!-- html2canvas লাইব্রেরি যুক্ত করা হয়েছে ছবি সেভ করার জন্য -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .controls {
-            margin-bottom: 20px;
-            display: flex;
-            gap: 10px;
-        }
-
-        button {
-            padding: 10px 20px;
-            font-size: 16px;
-            cursor: pointer;
-            border: none;
-            border-radius: 5px;
-            color: white;
-            font-weight: bold;
-        }
-
-        .btn-add { background-color: #28a745; }
-        .btn-add:hover { background-color: #218838; }
-
-        .btn-save { background-color: #007bff; }
-        .btn-save:hover { background-color: #0069d9; }
-
-        /* বিলের মূল কন্টেইনার */
-        #bill-container {
-            background-color: white;
-            padding: 20px;
-            width: 850px; /* নির্দিষ্ট সাইজ যাতে ছবি ঠিকমতো আসে */
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            font-family: 'Times New Roman', Times, serif;
-        }
-
-        h2 {
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 24px;
-            font-weight: bold;
-            text-decoration: underline;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 15px;
-        }
-
-        th, td {
-            border: 1px solid black;
-            padding: 6px 8px;
-            text-align: left;
-            vertical-align: middle;
-        }
-
-        /* ডেটা এডিট করার সময় হাইলাইট হবে */
-        [contenteditable="true"]:focus {
-            outline: 2px solid #007bff;
-            background-color: #f0f8ff;
-        }
-
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: bold; }
-
-        /* টেবিলের কলামের প্রস্থ ঠিক করার জন্য */
-        .col-date { width: 12%; }
-        .col-from { width: 18%; }
-        .col-to { width: 18%; }
-        .col-purpose { width: 32%; }
-        .col-transport { width: 10%; }
-        .col-tk { width: 10%; }
-        
-        .no-border { border: none; }
-
-        /* সিঙ্গেচার এরিয়ার স্টাইল */
-        .signature-area td {
-            height: 30px;
-            text-align: center;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173a3d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>পুরনো রিল – Vintage Video Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#173a3d;--panel:#0f2b2e;--cream:#f1e3c2;--amber:#f0a830;--red:#c8462f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--cream);font-family:'Hind Siliguri',sans-serif;display:flex;flex-direction:column;height:100dvh;max-width:600px;margin:auto;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:8px;padding:6px 12px}
+h1{font:28px 'Galada',cursive;color:var(--amber);margin:0 auto 0 0}
+.screen{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{max-width:100%;max-height:100%;display:none;touch-action:none}
+.drop{cursor:pointer;text-align:center;padding:30px;font-size:20px}
+button,.file{font:600 15px 'Hind Siliguri',sans-serif;background:transparent;color:var(--cream);border:2px solid var(--cream);border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button.main{background:var(--amber);border-color:var(--amber);color:#14282a}
+button.on{background:var(--red);border-color:var(--red)}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--amber)}
+.row{display:flex;gap:8px;align-items:center;padding:4px 12px}
+#seek{flex:1}
+#time,#msg{font-size:13px}
+#msg{margin:0;padding:2px 12px;text-align:center}
+.panel{height:158px;overflow-y:auto;background:var(--panel);padding:10px 12px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.filters button{flex:0 0 auto;height:64px;min-width:100px}
+#auto{width:100%}
+label{display:block}
+input[type=range]{width:100%;height:32px;accent-color:var(--amber)}
+input[type=text]{width:100%;padding:12px;border-radius:8px;border:0;font:16px 'Hind Siliguri',sans-serif}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid #2c5558}
+nav button{border:0;border-radius:0;min-height:56px}
+nav button.on{background:transparent;color:var(--amber)}
+progress{width:100%;accent-color:var(--amber)}
+</style>
 </head>
 <body>
+<header><h1>পুরনো রিল</h1>
+<label class="file">নতুন<input type="file" id="file2" accept="video/*" hidden></label>
+<button id="share" hidden>শেয়ার</button>
+<button class="main" id="save" disabled>সেভ</button></header>
+<div class="screen">
+  <label class="drop" id="drop">🎞️<br>ট্যাপ করে ভিডিও দিন<input type="file" id="file" accept="video/*" hidden></label>
+  <canvas id="view"></canvas>
+</div>
+<progress id="bar" value="0" max="1" hidden></progress>
+<div class="row"><button id="play" disabled>চালান</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="ভিডিওর অবস্থান"><button id="compare" disabled>আসল</button></div>
+<div class="row" style="justify-content:center"><span id="time">0.0 / 0.0 সেকেন্ড</span></div>
+<p id="msg" role="status"></p>
+<div class="panel">
+  <section data-tab><div class="filters" id="filters"></div><button class="main" id="auto" disabled>✨ অটো সুন্দর করুন</button></section>
+  <section data-tab id="sliders" hidden></section>
+  <section data-tab hidden>
+    <label>শুরু (<span id="sv">0</span> সে.)<input type="range" id="start" min="0" max="0" step="0.1" value="0"></label>
+    <label>শেষ (<span id="ev">0</span> সে.)<input type="range" id="end" min="0" max="0" step="0.1" value="0"></label>
+    <label>গতি (<span id="rv">1</span>x)<input type="range" id="rate" min="0.5" max="2" step="0.25" value="1"></label>
+  </section>
+  <section data-tab hidden><label>ভিডিওর উপর লেখা<input type="text" id="caption" placeholder="যেমন: আমাদের গ্রাম, ১৯৯৫"></label></section>
+</div>
+<nav><button class="on">🎨 ফিল্টার</button><button>🎚️ সাজান</button><button>✂️ কাটুন</button><button>🔤 লেখা</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const video=document.createElement('video');video.playsInline=true;video.preload='auto';
+video.onloadedmetadata=()=>video.currentTime=.01;
+const view=$('view'),gl=view.getContext('webgl',{preserveDrawingBuffer:true});
+const flat=document.createElement('canvas'),f2d=flat.getContext('2d');
 
-    <!-- বাটনগুলো -->
-    <div class="controls">
-        <button class="btn-add" onclick="addRow()">+ নতুন রো যোগ করুন</button>
-        <button class="btn-save" onclick="downloadAsPNG()">📥 ছবি হিসেবে সেভ করুন (PNG)</button>
-    </div>
+// [name, saturation, contrast, brightness, r, g, b, fade]
+const presets=[
+ ['সোনালি স্মৃতি',.8,1.05,.02,1.12,1.02,.85,.06],
+ ['সেপিয়া',0,1.1,0,1.18,.98,.74,.05],
+ ['সাদা-কালো',0,1.3,0,1,1,1,.03],
+ ['৭০ দশক',1.15,.95,.02,1.15,1,.8,.1],
+ ['VHS ৯০',1.3,.92,.02,1.02,.97,1.12,.08],
+ ['পুরনো সিনেমা',.65,1.2,-.03,.95,1.04,1,.04]];
+const controls={strength:['ফিল্টারের জোর',100],light:['আলো',50],grain:['দানা (grain)',35],vignette:['কোণার ছায়া',45],scratch:['আঁচড়',25],leak:['আলোর ছটা',25]};
+let current=0,original=false,busy=false,audio,audioOut;
+const val=k=>$(k).value/100;
 
-    <!-- বিলের মূল অংশ (যা ছবি হিসেবে সেভ হবে) -->
-    <div id="bill-container">
-        <h2>Conveyance Bill October 2026</h2>
+presets.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>pick(i);$('filters').append(b)});
+function pick(i){current=i;[...$('filters').children].forEach((b,j)=>b.classList.toggle('on',i===j))}
+for(const [k,[name,v]] of Object.entries(controls))
+  $('sliders').insertAdjacentHTML('beforeend',`<label>${name}<input type="range" id="${k}" value="${v}"></label>`);
+pick(0);
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach((b,i)=>b.onclick=()=>document.querySelectorAll('[data-tab]').forEach((s,j)=>{s.hidden=i!==j;tabs[j].classList.toggle('on',i===j)}));
+let saved;
+$('share').onclick=()=>navigator.share({files:[saved]}).catch(()=>{});
 
-        <table id="bill-table">
-            <!-- হেডার সেকশন -->
-            <tr>
-                <td class="font-bold" style="width: 15%;">Name :</td>
-                <td contenteditable="true" style="width: 35%;">Sishir Halder, Nion Sikder</td>
-                <td class="font-bold text-center" colspan="4">Designation :Shop Incharge & Shop Executive</td>
-            </tr>
-            <tr>
-                <td class="font-bold">Department :</td>
-                <td contenteditable="true">Operation</td>
-                <td class="font-bold text-center" colspan="4">Employee ID :0441,0937</td>
-            </tr>
-            <tr>
-                <td class="font-bold">Submission Date :</td>
-                <td contenteditable="true" colspan="5">25/10/2026</td>
-            </tr>
+const vs='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}';
+const fs=`precision mediump float;varying vec2 u;uniform sampler2D t;
+uniform float sat,con,bri,fade,str,light,grain,vig,scr,leak,time,vhs,raw;uniform vec3 tint;
+float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec2 q=u;
+ if(raw>.5){gl_FragColor=texture2D(t,q);return;}
+ q.x+=vhs*str*sin(q.y*90.+time*8.)*.0012;
+ vec3 o=texture2D(t,q).rgb,c=o;
+ c.r=mix(c.r,texture2D(t,q+vec2(.005,0)).r,vhs);
+ c.b=mix(c.b,texture2D(t,q-vec2(.005,0)).b,vhs);
+ float l=dot(c,vec3(.299,.587,.114));
+ c=mix(vec3(l),c,sat);c=(c-.5)*con+.5+bri;c*=tint;c=c*(1.-fade)+fade;
+ c=mix(o,c,str)+light;
+ float f=floor(time*18.);
+ c+=(rnd(u+fract(f*.137))-.5)*grain*.35;
+ float x=rnd(vec2(f,1.));
+ c+=step(abs(u.x-x),.0012)*step(.5,rnd(vec2(f,2.)))*scr*.6;
+ c+=vec3(1.,.4,.1)*leak*.5*smoothstep(.7,0.,distance(u,vec2(1.05,.7+.3*sin(time*.7))));
+ c*=1.-vig*smoothstep(.3,.8,distance(u,vec2(.5)));
+ c*=1.-vhs*str*.08*step(.5,fract(u.y*240.));
+ gl_FragColor=vec4(c,1);
+}`;
+const prog=gl.createProgram();
+for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+  const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(prog,s)}
+gl.linkProgram(prog);gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+for(const [k,v] of [['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE'],['MIN_FILTER','LINEAR']])
+  gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);
+const set=(n,v)=>gl.uniform1f(gl.getUniformLocation(prog,n),v);
 
-            <!-- কলাম হেডার -->
-            <tr class="font-bold text-center">
-                <td class="col-date">Date</td>
-                <td class="col-from">From</td>
-                <td class="col-to">To</td>
-                <td class="col-purpose">Purpose</td>
-                <td class="col-transport">Transport</td>
-                <td class="col-tk">TK</td>
-            </tr>
+function draw(now){
+  requestAnimationFrame(draw);
+  if(video.readyState<2)return;
+  const w=flat.width,h=flat.height;
+  f2d.drawImage(video,0,0,w,h);
+  const text=$('caption').value;
+  if(text&&!original){
+    const size=Math.round(Math.min(w,h)*.07);
+    f2d.font=`600 ${size}px 'Hind Siliguri',sans-serif`;f2d.textAlign='center';
+    f2d.fillStyle='#ffd27a';f2d.shadowColor='#000';f2d.shadowBlur=8;
+    f2d.fillText(text,w/2,h-size,w*.92);f2d.shadowBlur=0;
+  }
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,flat);
+  const [,sat,con,bri,r,g,b,fade]=presets[current];
+  Object.entries({sat,con,bri,fade,str:val('strength'),light:(val('light')-.5)*.4,grain:val('grain'),vig:val('vignette'),scr:val('scratch'),leak:val('leak'),time:now/1000,vhs:current===4?1:0,raw:original?1:0}).forEach(([k,v])=>set(k,v));
+  gl.uniform3f(gl.getUniformLocation(prog,'tint'),r,g,b);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 
-            <!-- ডাটা রো সমূহ (tbody ব্যবহার করা হলো যাতে JS দিয়ে সহজে রো যোগ করা যায়) -->
-            <tbody id="table-body">
-                <tr>
-                    <td contenteditable="true" class="text-center">24/10/2026</td>
-                    <td contenteditable="true">Liz</td>
-                    <td contenteditable="true">Essential clothing ltd</td>
-                    <td contenteditable="true">Visited Essential Clothing Ltd. to support duty</td>
-                    <td contenteditable="true" class="text-center">Auto</td>
-                    <td contenteditable="true" class="text-center tk-amount">120</td>
-                </tr>
-                <tr>
-                    <td contenteditable="true" class="text-center">24/10/2026</td>
-                    <td contenteditable="true">Essential clothing ltd</td>
-                    <td contenteditable="true">Liz</td>
-                    <td contenteditable="true">Visited Essential Clothing Ltd. to support duty</td>
-                    <td contenteditable="true" class="text-center">Auto</td>
-                    <td contenteditable="true" class="text-center tk-amount">120</td>
-                </tr>
-            </tbody>
+  const end=+$('end').value;
+  if(!busy&&!video.paused&&(video.currentTime>=end||video.currentTime<+$('start').value-.3))video.currentTime=+$('start').value;
+  if(busy){
+    $('bar').value=(video.currentTime-$('start').value)/(end-$('start').value);
+    if(video.currentTime>=end||video.ended)busy.stop();
+  }
+  $('seek').value=video.currentTime/video.duration*1000;
+  $('time').textContent=`${video.currentTime.toFixed(1)} / ${video.duration.toFixed(1)} সেকেন্ড`;
+  $('play').textContent=video.paused?'চালান':'থামান';
+}
+requestAnimationFrame(draw);
 
-            <!-- টোটাল সেকশন -->
-            <tr>
-                <td class="font-bold" colspan="4">Ammount In Word: <span contenteditable="true">two hundred forty tk only</span></td>
-                <td class="font-bold text-right">TOTAL AMMOUNT</td>
-                <td class="font-bold text-center" id="total-amount">240</td>
-            </tr>
+function load(file){
+  if(!file||busy)return;
+  if(!file.type.startsWith('video/')){$('msg').textContent='এটা ভিডিও ফাইল নয়। একটি ভিডিও বেছে নিন।';return}
+  $('share').hidden=true;URL.revokeObjectURL(video.src);video.src=URL.createObjectURL(file);video.load();
+}
+video.onloadeddata=()=>{
+  const k=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight));
+  flat.width=view.width=Math.round(video.videoWidth*k/2)*2;
+  flat.height=view.height=Math.round(video.videoHeight*k/2)*2;
+  gl.viewport(0,0,view.width,view.height);
+  $('drop').style.display='none';view.style.display='block';
+  const d=Math.floor(video.duration*10)/10;
+  $('start').max=$('end').max=d;$('start').value=0;$('end').value=d;labels();
+  video.playbackRate=$('rate').value;
+  ['play','compare','auto','save'].forEach(id=>$(id).disabled=false);
+  $('msg').textContent='ভিডিও তৈরি। ফিল্টার বেছে নিন বা “অটো সুন্দর করুন” চাপুন।';
+};
+video.onerror=()=>$('msg').textContent='ভিডিওটি খোলা গেল না। MP4 ফাইল দিয়ে চেষ্টা করুন।';
+$('file').onchange=$('file2').onchange=e=>load(e.target.files[0]);
+document.ondragover=e=>e.preventDefault();
+document.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
 
-            <!-- সিঙ্গেচার সেকশন -->
-            <tr class="font-bold signature-area">
-                <td colspan="2">Claimant Signature</td>
-                <td colspan="2">Checked (Finance)</td>
-                <td colspan="2">Approved (N + 1)</td>
-            </tr>
-            <tr class="font-bold signature-area">
-                <td colspan="2">SIGNATURE</td>
-                <td colspan="2">SIGNATURE</td>
-                <td colspan="2">SIGNATURE</td>
-            </tr>
-            <tr>
-                <td colspan="2" contenteditable="true" class="text-center font-bold">Sishir Halder, Nion Sikder</td>
-                <td colspan="2" class="text-center">Name: <br><br></td>
-                <td colspan="2" class="text-center">Name: <br><br></td>
-            </tr>
-            <tr>
-                <td colspan="2"></td>
-                <td colspan="2" class="text-center">Position: <br><br></td>
-                <td colspan="2" class="text-center">Position: <br><br></td>
-            </tr>
-        </table>
-    </div>
+function labels(){$('sv').textContent=$('start').value;$('ev').textContent=$('end').value;$('rv').textContent=$('rate').value}
+$('start').oninput=()=>{if(+$('start').value>=+$('end').value)$('start').value=$('end').value-.5;video.currentTime=$('start').value;labels()};
+$('end').oninput=()=>{if(+$('end').value<=+$('start').value)$('end').value=+$('start').value+.5;labels()};
+$('rate').oninput=()=>{video.playbackRate=$('rate').value;labels()};
+$('seek').oninput=()=>{if(video.duration)video.currentTime=$('seek').value/1000*video.duration};
 
-    <script>
-        // নতুন রো যোগ করার ফাংশন
-        function addRow() {
-            const tbody = document.getElementById('table-body');
-            const newRow = document.createElement('tr');
-            
-            // নতুন রো-এর HTML
-            newRow.innerHTML = `
-                <td contenteditable="true" class="text-center"></td>
-                <td contenteditable="true"></td>
-                <td contenteditable="true"></td>
-                <td contenteditable="true"></td>
-                <td contenteditable="true" class="text-center"></td>
-                <td contenteditable="true" class="text-center tk-amount" oninput="calculateTotal()"></td>
-            `;
-            
-            tbody.appendChild(newRow);
-        }
+function initAudio(){
+  if(!audio){
+    audio=new AudioContext();audioOut=audio.createMediaStreamDestination();
+    const src=audio.createMediaElementSource(video);
+    src.connect(audio.destination);src.connect(audioOut);
+  }
+  return audio.resume();
+}
+$('play').onclick=async()=>{await initAudio();video.paused?video.play():video.pause()};
+$('compare').onpointerdown=()=>original=true;
+$('compare').oncontextmenu=e=>e.preventDefault();
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>original=false));
 
-        // টোটাল এমাউন্ট অটোমেটিক হিসাব করার ফাংশন
-        function calculateTotal() {
-            const amounts = document.querySelectorAll('.tk-amount');
-            let total = 0;
-            amounts.forEach(cell => {
-                const val = parseFloat(cell.innerText) || 0;
-                total += val;
-            });
-            document.getElementById('total-amount').innerText = total;
-        }
+// অটো এডিট: ভিডিওর আলো ও রঙ মেপে সেটিং ঠিক করে
+$('auto').onclick=()=>{
+  const c=document.createElement('canvas');c.width=c.height=48;
+  const x=c.getContext('2d');x.drawImage(video,0,0,48,48);
+  const d=x.getImageData(0,0,48,48).data;let lum=0,col=0;
+  for(let i=0;i<d.length;i+=4){
+    lum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    col+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);
+  }
+  lum/=2304;col/=2304;
+  pick(lum<70?2:col<35?1:col>90?3:0);
+  $('light').value=Math.max(30,Math.min(80,50+(115-lum)*.35));
+  $('strength').value=90;$('grain').value=lum<70?20:30;
+  $('vignette').value=lum<70?25:45;$('scratch').value=15;$('leak').value=lum>150?10:30;
+  $('msg').textContent=`অটো এডিট হয়েছে: “${presets[current][0]}” ফিল্টার বেছে নেওয়া হলো।`;
+};
 
-        // ডেটা পরিবর্তন হলে টোটাল আপডেট হওয়ার জন্য ইভেন্ট লিসেনার
-        document.getElementById('table-body').addEventListener('input', calculateTotal);
-
-        // PNG ছবি হিসেবে ডাউনলোড করার ফাংশন
-        function downloadAsPNG() {
-            const billContainer = document.getElementById('bill-container');
-            
-            // বাটনগুলোর ফোকাস সরিয়ে নেওয়া যাতে ছবিতে বাটন না আসে (যদিও বাটন কন্টেইনারের বাইরে)
-            document.activeElement.blur();
-
-            // html2canvas ব্যবহার করে ছবি তৈরি করা
-            html2canvas(billContainer, {
-                scale: 2, // রেজোলিউশন ভালো হওয়ার জন্য
-                useCORS: true,
-                backgroundColor: "#ffffff" // সাদা ব্যাকগ্রাউন্ড নিশ্চিত করা
-            }).then(canvas => {
-                // ডাউনলোড লিঙ্ক তৈরি
-                const link = document.createElement('a');
-                link.download = 'Conveyance_Bill.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
-        }
-    </script>
+$('save').onclick=async()=>{
+  if(!window.MediaRecorder||!view.captureStream){$('msg').textContent='এই ব্রাউজারে সেভ করা যায় না। Chrome ব্যবহার করুন।';return}
+  await initAudio();video.pause();
+  const lock=on=>document.querySelectorAll('button,input').forEach(e=>e.disabled=on);
+  lock(true);
+  await new Promise(r=>{video.onseeked=r;video.currentTime=$('start').value});
+  video.onseeked=null;
+  const stream=new MediaStream([...view.captureStream(30).getTracks(),...audioOut.stream.getTracks()]);
+  const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6e6}),parts=[];
+  rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(parts,{type}));
+    a.download='vintage-video.'+(type.includes('mp4')?'mp4':'webm');a.click();
+    saved=new File(parts,a.download,{type:type.split(';')[0]});
+    $('share').hidden=!(navigator.canShare&&navigator.canShare({files:[saved]}));
+    video.pause();lock(false);$('bar').hidden=true;
+    $('msg').textContent='ভিডিও সেভ হয়েছে। Downloads ফোল্ডারে দেখুন।';
+  };
+  $('bar').hidden=false;$('msg').textContent='সেভ হচ্ছে… শেষ না হওয়া পর্যন্ত এই ট্যাব খোলা রাখুন।';
+  rec.start();await video.play();
+  busy={stop(){busy=false;rec.stop()}};
+};
+</script>
 </body>
 </html>
